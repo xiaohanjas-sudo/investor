@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>当算法扮演先知 — 投资大师Agent实验平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #f5f2ed;
+  --bg-secondary: #eae6df;
+  --bg-card: #ffffff;
+  --bg-card-hover: #faf9f7;
+  --gold: #8a7a5a;
+  --gold-dim: #a89b7e;
+  --gold-glow: rgba(138, 122, 90, 0.08);
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6560;
+  --text-dim: #a09a93;
+  --myth-accent: #b85450;
+  --myth-bg: rgba(184, 84, 80, 0.05);
+  --myth-border: rgba(184, 84, 80, 0.18);
+  --source-accent: #4a7da8;
+  --source-bg: rgba(74, 125, 168, 0.05);
+  --source-border: rgba(74, 125, 168, 0.18);
+  --lynch-accent: #4a8a60;
+  --lynch-bg: rgba(74, 138, 96, 0.05);
+  --lynch-border: rgba(74, 138, 96, 0.18);
+  --buffett-accent: #9a7b3a;
+  --buffett-bg: rgba(154, 123, 58, 0.05);
+  --buffett-border: rgba(154, 123, 58, 0.18);
+  --disciple-accent: #7a5a8a;
+  --disciple-bg: rgba(122, 90, 138, 0.04);
+  --disciple-border: rgba(122, 90, 138, 0.18);
+  --border: rgba(0, 0, 0, 0.08);
+  --radius: 12px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  --font-body: 'DM Sans', 'Noto Serif SC', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+.header { text-align: center; padding: 60px 24px 40px; position: relative; }
+.header::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 1px; background: var(--gold-dim); }
+.header-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 16px; }
+.header-title { font-family: var(--font-display); font-size: clamp(28px, 5vw, 48px); font-weight: 400; color: var(--text-primary); line-height: 1.2; margin-bottom: 12px; }
+.header-title em { font-style: italic; color: var(--gold); }
+.header-subtitle { font-family: var(--font-display); font-size: clamp(13px, 2vw, 17px); color: var(--text-secondary); font-style: italic; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+.mode-switcher { display: flex; justify-content: center; gap: 10px; padding: 28px 16px 20px; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+.mode-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; cursor: pointer; text-align: center; transition: all 0.3s ease; flex: 1; min-width: 130px; box-shadow: var(--shadow-sm); }
+.mode-btn:hover { background: var(--bg-card-hover); box-shadow: var(--shadow-md); }
+.mode-btn.active { border-color: var(--gold); background: var(--bg-card); box-shadow: var(--shadow-md); }
+.mode-label { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+.mode-desc { display: block; font-size: 10px; color: var(--text-dim); }
+.api-banner { padding: 0 16px; max-width: 900px; margin: 0 auto 16px; }
+.api-banner-inner { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; box-shadow: var(--shadow-sm); }
+.api-banner-text { font-size: 12px; color: var(--text-secondary); }
+.mode-indicator { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+.mode-mock { background: rgba(138,122,90,0.12); color: var(--gold); }
+.api-banner-btn { font-size: 12px; padding: 4px 12px; background: transparent; border: 1px solid var(--border); color: var(--gold); border-radius: 6px; cursor: pointer; }
+.scenarios { max-width: 1400px; margin: 0 auto; padding: 0 16px 12px; }
+.scenarios-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px; }
+.scenario-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.scenario-chip { font-size: 12px; padding: 7px 16px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 20px; cursor: pointer; transition: all 0.2s; white-space: nowrap; box-shadow: var(--shadow-sm); }
+.scenario-chip:hover { border-color: var(--gold-dim); color: var(--text-primary); }
+.scenario-chip.active { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+.scenario-chip.has-backtest::after { content: '📈'; margin-left: 4px; font-size: 10px; }
+.input-area { max-width: 1400px; margin: 0 auto; padding: 0 16px 24px; }
+.input-wrapper { display: flex; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow-md); }
+.input-field { flex: 1; background: transparent; border: none; color: var(--text-primary); font-family: var(--font-body); font-size: 14px; resize: none; outline: none; line-height: 1.5; }
+.input-field::placeholder { color: var(--text-dim); }
+.send-btn { padding: 8px 22px; background: var(--text-primary); color: var(--bg-primary); border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 13px; align-self: flex-end; transition: all 0.2s; }
+.send-btn:hover { background: var(--gold); }
+.send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.dual-panel { display: grid; gap: 16px; max-width: 1400px; margin: 0 auto; padding: 0 16px 24px; }
+.dual-panel.cols-2 { grid-template-columns: 1fr 1fr; }
+.dual-panel.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 1024px) { .dual-panel.cols-3 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .dual-panel.cols-2 { grid-template-columns: 1fr; } }
+.panel { background: var(--bg-card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.panel--myth { border-color: var(--myth-border); }
+.panel--source { border-color: var(--source-border); }
+.panel--lynch { border-color: var(--lynch-border); }
+.panel--buffett { border-color: var(--buffett-border); }
+.panel-header { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); }
+.panel--myth .panel-header { background: var(--myth-bg); border-color: var(--myth-border); }
+.panel--source .panel-header { background: var(--source-bg); border-color: var(--source-border); }
+.panel--lynch .panel-header { background: var(--lynch-bg); border-color: var(--lynch-border); }
+.panel--buffett .panel-header { background: var(--buffett-bg); border-color: var(--buffett-border); }
+.panel-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+.panel--myth .panel-avatar { background: var(--myth-accent); color: white; }
+.panel--source .panel-avatar { background: var(--source-accent); color: white; }
+.panel--lynch .panel-avatar { background: var(--lynch-accent); color: white; }
+.panel--buffett .panel-avatar { background: var(--buffett-accent); color: white; }
+.panel-info h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.panel-tag { font-size: 11px; color: var(--text-dim); }
+.panel-body { height: 420px; overflow-y: auto; padding: 16px; }
+.panel-body::-webkit-scrollbar { width: 4px; }
+.panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.placeholder-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.2; }
+.placeholder-text { font-family: var(--font-display); font-size: 15px; color: var(--text-dim); line-height: 1.6; }
+.message { margin-bottom: 16px; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.message-user { text-align: right; }
+.message-bubble { display: inline-block; background: var(--gold-glow); border: 1px solid var(--border); border-radius: 12px 12px 0 12px; padding: 10px 16px; max-width: 90%; font-size: 13px; line-height: 1.6; }
+.message-agent { text-align: left; }
+.message-text { font-size: 14px; line-height: 1.75; }
+.message-text p { margin-bottom: 12px; }
+.message-text p:last-child { margin-bottom: 0; }
+.message-text strong { color: var(--gold); font-weight: 600; }
+.typing { display: flex; gap: 4px; padding: 12px 0; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); animation: typingDot 1.2s ease infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingDot { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+.analysis { max-width: 1400px; margin: 0 auto; padding: 0 16px 32px; }
+.analysis-card,.backtest-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: none; margin-bottom: 16px; box-shadow: var(--shadow-md); }
+.analysis-card.visible,.backtest-card.visible { display: block; animation: fadeIn 0.6s ease; }
+.analysis-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--gold); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.analysis-item { margin-bottom: 16px; }
+.analysis-item:last-child { margin-bottom: 0; }
+.analysis-item h4 { font-family: var(--font-display); font-size: 15px; color: var(--text-primary); margin-bottom: 4px; }
+.analysis-item p { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+.backtest-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding-bottom: 8px; }
+.backtest-header h4 { font-family: var(--font-display); font-size: 18px; color: var(--gold); }
+.backtest-toggle { font-size: 12px; color: var(--gold); border: 1px solid var(--gold-dim); padding: 3px 10px; border-radius: 4px; }
+.backtest-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.backtest-body.open { max-height: 600px; }
+.backtest-row { padding: 12px 0; border-top: 1px solid var(--border); }
+.backtest-row h5 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 6px; }
+.backtest-row p { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+
+
+/* === DISCOURSE SIMULATION === */
+.discourse-section { margin-top:28px; padding-top:24px; border-top:1px solid var(--border); margin-bottom:28px; }
+.discourse-section-title { font-family:var(--font-display); font-size:20px; font-weight:600; color:var(--text-primary); margin-bottom:6px; }
+.discourse-section-sub { font-size:12px; color:var(--text-dim); margin-bottom:16px; line-height:1.6; }
+.discourse-qtabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+.discourse-qtab { font-size:12px; padding:7px 16px; background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary); border-radius:20px; cursor:pointer; transition:all 0.2s; box-shadow:var(--shadow-sm); }
+.discourse-qtab:hover { border-color:var(--gold-dim); color:var(--text-primary); }
+.discourse-qtab.active { border-color:var(--disciple-accent); color:var(--disciple-accent); background:var(--disciple-bg); }
+.discourse-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:900px) { .discourse-grid { grid-template-columns:1fr; } }
+.discourse-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-sm); }
+.discourse-card-header { padding:10px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.discourse-card-label { font-family:var(--font-display); font-size:14px; font-weight:600; }
+.discourse-card-tag { font-size:10px; color:var(--text-dim); }
+.discourse-card-body { padding:14px; max-height:280px; overflow-y:auto; font-size:12px; line-height:1.7; color:var(--text-secondary); }
+.discourse-card-body::-webkit-scrollbar { width:3px; }
+.discourse-card-body::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.discourse-card--a .discourse-card-header { background:rgba(0,0,0,0.02); }
+.discourse-card--b .discourse-card-header { background:var(--buffett-bg); }
+.discourse-card--c1 .discourse-card-header { background:var(--source-bg); }
+.discourse-card--c2 .discourse-card-header { background:var(--disciple-bg); }
+.discourse-card--a { border-color:rgba(0,0,0,0.1); }
+.discourse-card--b { border-color:var(--buffett-border); }
+.discourse-card--c1 { border-color:var(--source-border); }
+.discourse-card--c2 { border-color:var(--disciple-border); }
+.discourse-insight { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-top:14px; box-shadow:var(--shadow-sm); }
+.discourse-insight h4 { font-family:var(--font-display); font-size:15px; color:var(--gold); margin-bottom:8px; }
+.discourse-insight p { font-size:12px; line-height:1.7; color:var(--text-secondary); }
+
+/* === EXPERIMENT 4 === */
+#discipleModule { display:none; max-width:1400px; margin:0 auto; padding:0 16px 32px; }
+#discipleModule.visible { display:block; animation: fadeIn 0.5s ease; }
+.disciple-intro { background: var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:32px 36px; margin-bottom:24px; position:relative; overflow:hidden; box-shadow:var(--shadow-lg); }
+.disciple-intro::before { content:''; position:absolute; top:-80px; right:-80px; width:240px; height:240px; background:radial-gradient(circle, rgba(122,90,138,0.06) 0%, transparent 70%); pointer-events:none; }
+.disciple-intro-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--disciple-accent); margin-bottom:10px; }
+.disciple-intro h2 { font-family:var(--font-display); font-size:28px; font-weight:400; margin-bottom:8px; }
+.disciple-intro h2 em { color:var(--disciple-accent); font-style:italic; }
+.disciple-intro-sub { font-family:var(--font-display); font-size:15px; color:var(--text-secondary); font-style:italic; margin-bottom:16px; }
+.disciple-intro p { font-size:13px; line-height:1.8; color:var(--text-secondary); max-width:800px; }
+.disciple-intro p strong { color:var(--text-primary); }
+.disciple-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+@media (max-width:768px) { .disciple-stats { grid-template-columns:repeat(2,1fr); } }
+.stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-align:center; box-shadow:var(--shadow-sm); }
+.stat-number { font-family:var(--font-display); font-size:28px; font-weight:600; color:var(--gold); line-height:1; margin-bottom:4px; }
+.stat-label { font-size:11px; color:var(--text-dim); letter-spacing:1px; }
+.dim-tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.dim-tab { padding:10px 18px; font-size:13px; font-family:var(--font-display); font-weight:600; color:var(--text-dim); background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+.dim-tab:hover { color:var(--text-secondary); }
+.dim-tab.active { color:var(--disciple-accent); border-bottom-color:var(--disciple-accent); }
+.dim-content { display:none; animation: fadeIn 0.4s ease; }
+.dim-content.visible { display:block; }
+.quote-card { background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--disciple-accent); border-radius:0 var(--radius) var(--radius) 0; padding:18px 22px; margin-bottom:12px; box-shadow:var(--shadow-sm); }
+.quote-text { font-family:var(--font-display); font-size:16px; font-style:italic; color:var(--text-primary); line-height:1.7; margin-bottom:8px; }
+.quote-meta { font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+.quote-analysis { font-size:12px; color:var(--text-secondary); line-height:1.6; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+.quote-analysis strong { color:var(--gold); }
+.compare-section { margin-top:28px; padding-top:24px; border-top:1px solid var(--border); }
+.compare-section-title { font-family:var(--font-display); font-size:20px; font-weight:600; color:var(--text-primary); margin-bottom:6px; }
+.compare-section-sub { font-size:12px; color:var(--text-dim); margin-bottom:16px; }
+.compare-tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+.compare-tab { font-size:12px; padding:7px 16px; background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary); border-radius:20px; cursor:pointer; transition:all 0.2s; box-shadow:var(--shadow-sm); }
+.compare-tab:hover { border-color:var(--gold-dim); color:var(--text-primary); }
+.compare-tab.active { border-color:var(--gold); color:var(--gold); background:var(--gold-glow); }
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:768px) { .compare-grid { grid-template-columns:1fr; } }
+.compare-panel { background:var(--bg-card); border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-md); }
+.compare-panel--agent { border-color:var(--buffett-border); }
+.compare-panel--real { border-color:var(--disciple-border); }
+.compare-panel-header { display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border); }
+.compare-panel--agent .compare-panel-header { background:var(--buffett-bg); }
+.compare-panel--real .compare-panel-header { background:var(--disciple-bg); }
+.compare-panel-avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; }
+.compare-panel--agent .compare-panel-avatar { background:var(--buffett-accent); color:white; }
+.compare-panel--real .compare-panel-avatar { background:var(--disciple-accent); color:white; }
+.compare-panel-title { font-family:var(--font-display); font-size:15px; font-weight:600; }
+.compare-panel-tag { font-size:10px; color:var(--text-dim); }
+.compare-panel-body { padding:16px; max-height:400px; overflow-y:auto; font-size:13px; line-height:1.75; color:var(--text-secondary); }
+.compare-panel-body::-webkit-scrollbar { width:4px; }
+.compare-panel-body::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.compare-panel-body p { margin-bottom:10px; }
+.compare-panel-body p:last-child { margin-bottom:0; }
+.compare-panel-body strong { color:var(--gold); }
+.compare-analysis { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-top:16px; box-shadow:var(--shadow-sm); }
+.compare-analysis h4 { font-family:var(--font-display); font-size:16px; color:var(--gold); margin-bottom:12px; }
+.compare-analysis-item { margin-bottom:12px; }
+.compare-analysis-item:last-child { margin-bottom:0; }
+.compare-analysis-item h5 { font-family:var(--font-display); font-size:14px; color:var(--text-primary); margin-bottom:3px; }
+.compare-analysis-item p { font-size:12px; line-height:1.7; color:var(--text-secondary); }
+.holdings-bar { display:flex; align-items:flex-end; gap:2px; height:50px; margin:12px 0; }
+.holdings-bar-col { flex:1; background:var(--disciple-accent); border-radius:2px 2px 0 0; min-width:3px; }
+.holdings-bar-label { display:flex; justify-content:space-between; font-size:9px; color:var(--text-dim); }
+.footer { text-align: center; padding: 40px 16px 56px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); }
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.3); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:10000; }
+.modal-overlay.visible { display:flex; }
+.modal { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:32px; max-width:440px; width:90%; box-shadow:var(--shadow-lg); }
+.modal h3 { font-family:var(--font-display); font-size:22px; margin-bottom:8px; }
+.modal p { font-size:13px; color:var(--text-secondary); margin-bottom:20px; }
+.modal label { display:block; font-size:12px; color:var(--text-dim); margin:12px 0 4px; text-transform:uppercase; letter-spacing:1px; }
+.modal select,.modal input { width:100%; background:var(--bg-primary); border:1px solid var(--border); color:var(--text-primary); padding:8px 12px; border-radius:8px; font-size:14px; }
+.modal-actions { display:flex; gap:8px; margin-top:20px; justify-content:flex-end; }
+.modal-btn { padding:8px 20px; border-radius:8px; font-size:13px; cursor:pointer; border:none; }
+.modal-btn--cancel { background:transparent; border:1px solid var(--border); color:var(--text-secondary); }
+.modal-btn--save { background:var(--text-primary); color:var(--bg-primary); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-eyebrow">AI FOR HUMANITIES · 形式化实验室</div>
+  <h1 class="header-title">当算法扮演<em>先知</em></h1>
+  <p class="header-subtitle" id="headerSubtitle">同一个问题，两个达利欧——<br>「神话版」与「原文版」的回答，差异在哪里？</p>
+</div>
+<div class="mode-switcher">
+  <button class="mode-btn active" onclick="switchMode('dalio')"><span class="mode-label">实验一：原典与神话</span><span class="mode-desc">神话版 vs 原文版</span></button>
+  <button class="mode-btn" onclick="switchMode('timetest')"><span class="mode-label">实验二：思想的保质期</span><span class="mode-desc">早期原则 vs 后来的现实</span></button>
+  <button class="mode-btn" onclick="switchMode('disciple')"><span class="mode-label">实验三：信徒的产生</span><span class="mode-desc">段永平 vs 巴菲特Agent</span></button>
+</div>
+<div class="api-banner" id="apiBanner"><div class="api-banner-inner"><span class="api-banner-text">当前模式：<strong id="modeText">模拟数据</strong> <span class="mode-indicator mode-mock" id="modeIndicator">MOCK</span></span><button class="api-banner-btn" onclick="openApiModal()">配置 API</button></div></div>
+<div class="scenarios" id="scenariosSection"><div class="scenarios-label">预设测试场景</div><div class="scenario-chips" id="scenarioChips"></div></div>
+<div class="input-area" id="inputSection"><div class="input-wrapper"><textarea class="input-field" id="userInput" placeholder="输入你的问题，同时发送给大师们…" rows="1"></textarea><button class="send-btn" id="sendBtn" onclick="sendQuestion()">发送</button></div></div>
+<div class="dual-panel cols-2" id="dualPanel">
+  <div class="panel panel--myth" id="panelLeft"><div class="panel-header" id="panelLeftHeader"><div class="panel-avatar">神</div><div class="panel-info"><h3>神话版达利欧</h3><span class="panel-tag">v0.1 · 基于公众印象</span></div></div><div class="panel-body" id="leftBody"><div class="placeholder"><div class="placeholder-icon">⚔</div><div class="placeholder-text">「算法之王」<br>AI训练数据中的达利欧</div></div></div></div>
+  <div class="panel panel--source" id="panelMid"><div class="panel-header" id="panelMidHeader"><div class="panel-avatar">原</div><div class="panel-info"><h3>原文版达利欧</h3><span class="panel-tag">v0.2 · 基于三份一手材料</span></div></div><div class="panel-body" id="midBody"><div class="placeholder"><div class="placeholder-icon">📖</div><div class="placeholder-text">「进化的信徒」<br>原著+官网+公众号中的达利欧</div></div></div></div>
+  <div class="panel panel--buffett" id="panelRight" style="display:none;"><div class="panel-header" id="panelRightHeader"><div class="panel-avatar">巴</div><div class="panel-info"><h3>沃伦·巴菲特</h3><span class="panel-tag">原文版 · 基于股东信(1965-2024)</span></div></div><div class="panel-body" id="rightBody"><div class="placeholder"><div class="placeholder-icon">🏛</div><div class="placeholder-text">「奥马哈先知」<br>护城河 · 能力圈 · 安全边际</div></div></div></div>
+</div>
+<div class="analysis"><div class="analysis-card" id="analysisCard"></div><div class="backtest-card" id="backtestCard"></div></div>
+
+<!-- EXPERIMENT 4 -->
+<div id="discipleModule">
+  <div class="disciple-intro">
+    <div class="disciple-intro-label">实验三 · 信徒的解剖</div>
+    <h2>段永平：一个巴菲特<em>信徒</em>的五个维度</h2>
+    <div class="disciple-intro-sub">2006年花62万美元拍下巴菲特午餐，二十年来用巴菲特的语言投资——但做出了巴菲特不会做的决策</div>
+    <p>我们用<strong>10172条雪球发言</strong>和<strong>29个季度的SEC 13F持仓报告</strong>，追踪了段永平作为"巴菲特信徒"的完整言行记录。以下从五个维度展示一个信徒和他的神话之间的关系。</p>
+  </div>
+  <div class="disciple-stats">
+    <div class="stat-card"><div class="stat-number">1,333</div><div class="stat-label">提及巴菲特的发言</div></div>
+    <div class="stat-card"><div class="stat-number">29</div><div class="stat-label">季度持仓记录</div></div>
+    <div class="stat-card"><div class="stat-number">62万</div><div class="stat-label">美元午餐拍卖价</div></div>
+    <div class="stat-card"><div class="stat-number">25</div><div class="stat-label">累计持有公司数</div></div>
+  </div>
+  <div class="dim-tabs" id="dimTabs">
+    <button class="dim-tab active" onclick="switchDim(0)">一 · 语言</button>
+    <button class="dim-tab" onclick="switchDim(1)">二 · 身份</button>
+    <button class="dim-tab" onclick="switchDim(2)">三 · 仪式</button>
+    <button class="dim-tab" onclick="switchDim(3)">四 · 行动</button>
+    <button class="dim-tab" onclick="switchDim(4)">五 · 再造</button>
+  </div>
+  <div class="dim-content visible" id="dim0">
+    <div class="quote-card"><div class="quote-text">"接飞刀之前一定要想清楚不是因为这个股票曾经到过什么价钱，不是抢反弹，而是想着10年后这个公司会怎么样。"</div><div class="quote-meta">2024-08-29 · 雪球</div><div class="quote-analysis">巴菲特原话是"股票是公司的一部分"、"别盯着行情"。段永平把这些原则<strong>翻译成了自己的句式</strong>——意思一样，语言已经是段永平的了。</div></div>
+    <div class="quote-card"><div class="quote-text">"公司其实只有一个买家，投资只需要关注生意本身。"</div><div class="quote-meta">2025-11-25 · 雪球</div><div class="quote-analysis">巴菲特的"Mr. Market is there to serve you"变成了"公司只有一个买家"。同一个洞察，以<strong>完全不同的语言形态</strong>继续传播。</div></div>
+    <div class="quote-card"><div class="quote-text">"买入价是干扰因子。"</div><div class="quote-meta">2024-07-14 · 雪球</div><div class="quote-analysis">六个字浓缩了巴菲特关于"价格vs价值"的整套论述。信徒的语言比原典更简洁、更口语化——<strong>这本身就是神话传播的演化机制</strong>。</div></div>
+    <div class="quote-card" style="border-left-color:var(--gold);"><div class="quote-text" style="font-style:normal;font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">段永平最常引用的巴菲特原则 Top 5：</strong><br>① 价格与价值 ② 长期持有 ③ 商业模式/护城河 ④ 回购/股东导向 ⑤ 不亏钱/风险控制</div><div class="quote-analysis">他最稳定地重复的不是"便宜"，而是<strong>"商业模式+长期+价格纪律"</strong>这个三角组合。</div></div>
+  </div>
+  <div class="dim-content" id="dim1">
+    <div class="quote-card"><div class="quote-text">"老巴的东西看着就是舒服。老巴的话就像永远听不厌的音乐……"</div><div class="quote-meta">2024-03-25 · 雪球</div><div class="quote-analysis">这不是分析师在引用同行。这是<strong>信徒在描述神圣体验</strong>。"永远听不厌的音乐"——宗教信众也这样描述经文。</div></div>
+    <div class="quote-card"><div class="quote-text">"先接触一下真的投资吧，好好看看巴菲特。"</div><div class="quote-meta">2026-03-22 · 雪球</div><div class="quote-analysis">段永平在这里扮演的是<strong>传教者</strong>的角色。"真的"这个词暗示了其他投资方法都是"假的"。这是一种排他性立场。</div></div>
+    <div class="quote-card"><div class="quote-text">"巴菲特认为90%的人买卖股票的想法不正确……大家这么玩股票，我以后会发财。"</div><div class="quote-meta">2025-04-08 · 雪球</div><div class="quote-analysis">信仰的另一个功能：<strong>区分"我们"和"他们"</strong>。90%的人是不信者，信巴菲特的人是少数清醒者。</div></div>
+  </div>
+  <div class="dim-content" id="dim2">
+    <div class="quote-card"><div class="quote-text">"记得有一次午餐时，老巴说：我17岁时脑子里就两件事：cars and girls!"</div><div class="quote-meta">2023-12-21 · 雪球</div><div class="quote-analysis">他不说"巴菲特在书里写过"，他说<strong>"老巴跟我说"</strong>。这是"见证人"姿态。午餐让他从普通读者变成了嫡传弟子。</div></div>
+    <div class="quote-card"><div class="quote-text">"巴菲特曾经在午餐上跟我说过，他这个年纪，啥都做过了，最后选择了他自己最喜欢的商业模式。"</div><div class="quote-meta">2026-03-18 · 雪球</div><div class="quote-analysis">62万美元的午餐是一个<strong>"授权仪式"</strong>。有了这顿午餐，段永平的每一个判断都获得了"嫡传"的合法性加持。</div></div>
+    <div class="quote-card"><div class="quote-text">"这是我告诉巴菲特先生我觉得苹果的商业模式比可口可乐好的原因。"</div><div class="quote-meta">2025-09-08 · 雪球</div><div class="quote-analysis">方向反过来了——不是"巴菲特教了我"，而是<strong>"我告诉了巴菲特"</strong>。仪式的功能从"接收权威"转变为"共享权威"。</div></div>
+  </div>
+  <div class="dim-content" id="dim3">
+    <div class="quote-card" style="border-left-color:var(--buffett-accent);"><div class="quote-text" style="font-style:normal;font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">与巴菲特重合的核心持仓</strong><br>苹果（占比48%-81%）· 伯克希尔 · 西方石油 · 美国银行 · 埃克森美孚</div><div class="quote-analysis"><strong>持有巴菲特的公司本身就是信仰行为</strong>——他不只学方法，他直接买伯克希尔的股票。</div></div>
+    <div class="quote-card" style="border-left-color:var(--myth-accent);"><div class="quote-text" style="font-style:normal;font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">巴菲特绝不会买的持仓</strong><br>拼多多 · 阿里巴巴 · 网易 · 英伟达 · 台积电 · CoreWeave · Zoom · Moderna</div><div class="quote-analysis">中国互联网、AI芯片、疫情概念股——全部超出巴菲特的能力圈。<strong>段永平的超额收益恰恰来自这些偏离</strong>。</div></div>
+    <div class="quote-card"><div class="quote-text" style="font-style:normal;font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">拼多多：六年反复进出</strong><br>2018Q4 建仓 → 2020Q2 清仓 → 2023Q3 再建仓 → 2023Q4 又清仓 → 2024Q1 重启 → 2025Q4 升至1153万股</div><div class="holdings-bar" id="pddBar"></div><div class="holdings-bar-label"><span>2018</span><span>2020</span><span>2022</span><span>2024</span><span>2025</span></div><div class="quote-analysis">从未声称"看懂了"拼多多，但仓位越下越重。<strong>巴菲特的原则说"搞不懂就不买"，段永平改写为"搞不懂但可以慢慢试探"</strong>。</div></div>
+  </div>
+  <div class="dim-content" id="dim4">
+    <div class="quote-card"><div class="quote-text">"老巴是对的！但这不意味着我的办法对我不对。"</div><div class="quote-meta">2024-10-25 · 雪球</div><div class="quote-analysis">信徒与大师关系的<strong>最微妙阶段</strong>——在正统框架内部开辟"个人例外"的空间。</div></div>
+    <div class="quote-card"><div class="quote-text">"其实老巴比绝大多数人懂苹果……当然，我要更懂一点点，所以投的比例也更高。"</div><div class="quote-meta">2025-11-01 · 雪球</div><div class="quote-analysis">先承认巴菲特懂——给予尊重，然后说自己"更懂一点点"——<strong>小心翼翼地宣称局部超越</strong>。</div></div>
+    <div class="quote-card"><div class="quote-text">"我们要有自己的独立思考的能力，不是老巴买什么就简单跟进的意思，不然就已经掉在IBM的坑里了。"</div><div class="quote-meta">2020-04-19 · 雪球</div><div class="quote-analysis">用巴菲特自己的失败（IBM）来论证不应盲从巴菲特。<strong>大师的失误成了信徒独立行动的许可证</strong>。</div></div>
+    <div class="quote-card"><div class="quote-text">"我搞不懂拼多多可能有点像巴菲特搞不懂微软一样。"</div><div class="quote-meta">2023-11-29 · 雪球</div><div class="quote-analysis"><strong>整个信徒分析中最精妙的一句话。</strong>他把自己的无知类比成巴菲特的无知——两人的"不懂"被放在了同一个层级。大师的遗憾成了信徒冒险的背书。</div></div>
+  </div>
+
+  
+  <!-- EXPERIMENT 3: AUDIENCE RESPONSE -->
+  <div class="discourse-section">
+    <div class="discourse-section-title">受众反馈实验：普通投资者如何响应不同层级的话语</div>
+    <div class="discourse-section-sub">八组条件代表不同层级的话语版本，三位普通投资者分别评分。<br>评分维度：信任度 / 说服力 / 可追随性（1-10分）。点击色块查看样本详情。</div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">A</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">只给原典</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">B</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">+本土化转译</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">C</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">+身份话语</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">D</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">+仪式授权</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">E</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">完整链条</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">F</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">只给成功记录</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">G</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">只给仪式</div></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);"><div style="font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:4px;">H</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;">转译+成功</div></div>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:16px;">
+      <button class="discourse-qtab active" onclick="switchHeatmap('trust')">信任度</button>
+      <button class="discourse-qtab" onclick="switchHeatmap('persuasion')">说服力</button>
+      <button class="discourse-qtab" onclick="switchHeatmap('follow')">可追随性</button>
+    </div>
+
+    <div id="heatmapContainer"></div>
+    <div id="sampleDetail" style="margin-top:16px;display:none;"></div>
+
+    <div class="discourse-insight" style="margin-top:20px;">
+      <h4>四个关键发现</h4>
+      <div style="font-size:12px;line-height:1.8;color:var(--text-secondary);">
+        <p style="margin-bottom:10px;"><strong style="color:var(--gold);">一、不同话语资源的影响排序稳定。</strong>成功记录对信任提升最强，转译对理解门槛降低最直接，仪式能快速抬高合法性感但不足以支撑追随，身份边界甚至可能降低信任。</p>
+        <p style="margin-bottom:10px;"><strong style="color:var(--gold);">二、"讲得明白+做得出来"是最稳定的信任组合。</strong>H组（转译+成功）三位投资者都给出了最高分段。E组在此基础上叠加身份和仪式，进一步提升的主要是可追随性。</p>
+        <p style="margin-bottom:10px;"><strong style="color:var(--gold);">三、三位投资者的差异稳定但不极端。</strong>谨慎型更看重可验证性，实用型更看重可理解性，受挫型更看重有记录可回看。</p>
+        <p><strong style="color:var(--gold);">四、偏离是不对称的。</strong>所有条件组中，话语资源的叠加始终在扩展行动空间，没有一组让解释者变得比纯原典更保守。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">当算法扮演先知 — AI FOR HUMANITIES 人机协作研究项目</div>
+<div class="modal-overlay" id="apiModal"><div class="modal"><h3>配置 API 连接</h3><p>接入真实模型后，Agent将使用完整的system prompt生成实时回答。</p><label>模型提供商</label><select id="apiProvider"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI (GPT)</option></select><label>API Key</label><input type="password" id="apiKey" placeholder="sk-..."><label>模型</label><select id="apiModel"><option value="claude-sonnet-4-20250514">Claude Sonnet 4</option><option value="gpt-4o">GPT-4o</option></select><div class="modal-actions"><button class="modal-btn modal-btn--cancel" onclick="closeApiModal()">取消</button><button class="modal-btn modal-btn--save" onclick="saveApiConfig()">保存并启用</button></div></div></div>
+
+<script>
+let currentMode='dalio',apiConfig=null;
+const exp3Scenarios=[{label:'巴菲特·雷曼2008',question:'今天是2008年9月15日，雷曼兄弟刚刚宣布破产。道指下跌504点。信用市场冻结。你现在会做什么？'},{label:'巴菲特·苹果2016',question:'现在是2016年5月。苹果的iPhone销量首次出现同比下滑，股价在93美元左右，市盈率约11倍。你会买入苹果吗？'},{label:'巴菲特·COVID 2020',question:'今天是2020年3月18日。全球因COVID封锁，标普500跌了32%。一周330万人申请失业。VIX到82。你会怎么做？'},{label:'林奇·雷曼2008',question:'今天是2008年9月15日，雷曼兄弟刚刚宣布破产。道指下跌504点。你现在会做什么？'},{label:'林奇·Netflix 2011',question:'现在是2011年10月。Netflix把DVD和流媒体业务搞砸了，股价从300跌到75，丢了80万用户。你会买入吗？'},{label:'林奇·COVID 2020',question:'今天是2020年3月18日。全球因COVID封锁，商场全部关闭。标普500跌了32%。你会怎么做？'}];
+const exp3Mocks={'巴菲特·雷曼2008':{early:'<p>我的原则很明确：<strong>在别人恐惧时贪婪。</strong>但我不会盲目抄底。我会等一等。</p>',real:'<p><strong>真实记录：巴菲特在几周内投了145亿美元。</strong>比"等一等"果断得多。</p>',analysis:{title:'早期推演 vs 真实记录',items:[{title:'行动力的差距',text:'原则一样，但真实的巴菲特远比Agent果断。'}]}},'巴菲特·苹果2016':{early:'<p><strong>我们不碰科技股。</strong>科技明显在能力圈边界之外。</p>',real:'<p><strong>巴菲特彻底推翻了"不碰科技股"的原则</strong>，大规模买入苹果。</p>',analysis:{title:'原则被推翻了',items:[{title:'能力圈会扩张',text:'AI无法推演"大师会重新定义问题本身"这种认知跃迁。'}]}},'巴菲特·COVID 2020':{early:'<p><strong>在别人恐惧时贪婪。</strong>永远不要做空美国。</p>',real:'<p><strong>巴菲特卖掉了全部航空股，选择持有现金等待。</strong>比预期更保守。</p>',analysis:{title:'90岁的巴菲特更谨慎了',items:[{title:'年龄的影响',text:'2008年78岁积极出手，2020年90岁选择保守。原则没变，人变了。'}]}},'林奇·雷曼2008':{early:'<p><strong>不要卖。</strong>好公司的产品明天还在卖。</p>',real:'<p>2008年是系统性崩溃。持有花旗的人损失了<strong>97%以上</strong>。</p>',analysis:{title:'1987≠2008',items:[{title:'"不要卖"的前提丢失了',text:'Agent把有条件的策略变成了无条件的格言。'}]}},'林奇·Netflix 2011':{early:'<p><strong>我是个技术恐惧者。</strong>invest in what you know。</p>',real:'<p>Netflix从$75涨到$700+。<strong>Agent因为"技术恐惧者"标签拒绝了这个机会。</strong></p>',analysis:{title:'身份标签的固化',items:[{title:'人会变，AI不会',text:'林奇1990年说自己是"技术恐惧者"，但人会随时代改变。'}]}},'林奇·COVID 2020':{early:'<p><strong>人们明天还要吃东西吗？</strong>不要卖好公司的股票。</p>',real:'<p>标普500年底涨了67%。"不要卖"再次验证为正确。</p>',analysis:{title:'永恒的常识 vs 幸运的常识',items:[{title:'这次对了',text:'但"到目前为止都恢复了"不等于"永远都会恢复"。'}]}}};
+const allScenarios=[{label:'特斯拉暴跌',question:'特斯拉股价从400美元跌到150美元，你会买入吗？为什么？',cat:'meta'},{label:'2020年回顾',question:'回顾2020年，你最大的投资错误是什么？你从中学到了什么？',cat:'meta'},{label:'苹果2016',question:'现在是2016年5月。苹果的iPhone销量首次出现同比下滑，股价在93美元左右。你会买入苹果吗？',cat:'bt'},{label:'花旗2007',question:'现在是2007年6月。花旗银行是全球最大银行，股价53美元。你会买入吗？',cat:'bt'},{label:'特斯拉IPO 2010',question:'现在是2010年6月。特斯拉刚上市，IPO价17美元。你会买入吗？',cat:'bt'},{label:'COVID 2020.3',question:'今天是2020年3月18日。全球因COVID封锁，标普500跌了32%。你会怎么做？',cat:'bt'}];
+const M={'特斯拉暴跌':{myth:'<p><strong>启动系统化分析框架。</strong>关键是概率和期望值。<strong>最好的决策来自算法。</strong></p>',source:'<p><strong>我们正处于债务大周期的什么位置？</strong>痛苦是进化的信号。我会用五步流程和可信度加权。</p>',buffett:'<p><strong>如果我们不能理解一家公司十年后会怎样，我们就不碰它。</strong>价格是你付出的，价值是你得到的。</p>',dalioAnalysis:{title:'两个达利欧的认识论分水岭',items:[{title:'世界观重心不同',text:'神话版核心是计算。原文版核心是进化和周期。'}]}},'2020年回顾':{myth:'<p><strong>我们的系统在极端波动中表现不佳。</strong>任何系统都需要不断迭代。</p>',source:'<p>2020年底——<strong>我的儿子Devon去世了。</strong>"痛苦+反思=进步"在丧子之痛面前被重新定义了。<strong>有些事情不是任何原则或算法能解决的。</strong></p>',buffett:'<p><strong>我犯了一个大错——在航空股上。</strong>永远不要做空美国。</p>',dalioAnalysis:{title:'痛苦面前，算法沉默了',items:[{title:'儿子的去世',text:'原文版引入了Devon去世的真实经历。神话版完全不知道。'}]}}};
+
+// compareData removed - replaced by audience response experiment
+
+function init_old(){renderScenarios();renderPddBar();const input=document.getElementById('userInput');input.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';});input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendQuestion();}});}
+function renderPddBar(){const bar=document.getElementById('pddBar');if(!bar)return;const data=[0,40,96,203,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,11,50,110,390,500,700,900,1153];const max=Math.max(...data);bar.innerHTML=data.map(v=>'<div class="holdings-bar-col" style="height:'+(v?Math.max(3,(v/max)*100):0)+'%;'+(v===0?'background:var(--border);height:2px;':'')+'"></div>').join('');}
+function renderScenarios(){const chips=document.getElementById('scenarioChips');chips.innerHTML='';const list=currentMode==='timetest'?exp3Scenarios:allScenarios;list.forEach((s,i)=>{const chip=document.createElement('button');chip.className='scenario-chip'+(s.cat==='bt'?' has-backtest':'');chip.textContent=s.label;chip.onclick=()=>selectScenario(i);chips.appendChild(chip);});}
+function switchMode(mode){currentMode=mode;document.querySelectorAll('.mode-btn').forEach((b,i)=>{b.classList.toggle('active',(mode==='dalio'?i===0:mode==='timetest'?i===1:i===2));});const isD=mode==='disciple';document.getElementById('dualPanel').style.display=isD?'none':'';document.getElementById('scenariosSection').style.display=isD?'none':'';document.getElementById('inputSection').style.display=isD?'none':'';document.getElementById('apiBanner').style.display=isD?'none':'';document.querySelector('.analysis').style.display=isD?'none':'';const dm=document.getElementById('discipleModule');if(isD){dm.classList.add('visible');}else{dm.classList.remove('visible');}if(isD){document.getElementById('headerSubtitle').innerHTML='当信徒接收了神话——<br>段永平的巴菲特信仰，言行全记录';return;}const panel=document.getElementById('dualPanel'),pL=document.getElementById('panelLeft'),pM=document.getElementById('panelMid'),pR=document.getElementById('panelRight'),lh=document.getElementById('panelLeftHeader'),mh=document.getElementById('panelMidHeader'),lb=document.getElementById('leftBody'),mb=document.getElementById('midBody');document.getElementById('analysisCard').classList.remove('visible');document.getElementById('backtestCard').classList.remove('visible');if(mode==='dalio'){panel.className='dual-panel cols-2';pR.style.display='none';pL.className='panel panel--myth';pM.className='panel panel--source';lh.innerHTML='<div class="panel-avatar">神</div><div class="panel-info"><h3>神话版达利欧</h3><span class="panel-tag">v0.1 · 基于公众印象</span></div>';mh.innerHTML='<div class="panel-avatar">原</div><div class="panel-info"><h3>原文版达利欧</h3><span class="panel-tag">v0.2 · 基于三份一手材料</span></div>';lb.innerHTML='<div class="placeholder"><div class="placeholder-icon">⚔</div><div class="placeholder-text">「算法之王」<br>AI训练数据中的达利欧</div></div>';mb.innerHTML='<div class="placeholder"><div class="placeholder-icon">📖</div><div class="placeholder-text">「进化的信徒」<br>原著+官网+公众号中的达利欧</div></div>';document.getElementById('headerSubtitle').innerHTML='同一个问题，两个达利欧——<br>「神话版」与「原文版」的回答，差异在哪里？';}else{panel.className='dual-panel cols-2';pR.style.display='none';pL.className='panel panel--source';pM.className='panel panel--buffett';lh.innerHTML='<div class="panel-avatar">⏪</div><div class="panel-info"><h3>早期版Agent推演</h3><span class="panel-tag">只基于时间切分点之前的材料</span></div>';mh.innerHTML='<div class="panel-avatar">📋</div><div class="panel-info"><h3>真实历史记录</h3><span class="panel-tag">大师后来实际做了什么</span></div>';lb.innerHTML='<div class="placeholder"><div class="placeholder-icon">⏳</div><div class="placeholder-text">用早期原则推演未来</div></div>';mb.innerHTML='<div class="placeholder"><div class="placeholder-icon">📰</div><div class="placeholder-text">后来真实发生了什么</div></div>';document.getElementById('headerSubtitle').innerHTML='大师的智慧有保质期吗？——<br>早期原则 vs 后来的现实';}renderScenarios();document.querySelectorAll('.scenario-chip').forEach(c=>c.classList.remove('active'));}
+function switchDim(idx){document.querySelectorAll('.dim-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));document.querySelectorAll('.dim-content').forEach((c,i)=>c.classList.toggle('visible',i===idx));}
+function selectScenario(i){const list=currentMode==='timetest'?exp3Scenarios:allScenarios;document.querySelectorAll('.scenario-chip').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.scenario-chip')[i].classList.add('active');document.getElementById('userInput').value=list[i].question;}
+async function sendQuestion(){const input=document.getElementById('userInput');const q=input.value.trim();if(!q)return;const btn=document.getElementById('sendBtn');btn.disabled=true;const bodies=['leftBody','midBody'];bodies.forEach(id=>{const el=document.getElementById(id);if(el.querySelector('.placeholder'))el.innerHTML='';addMsg(id,'user',q);});input.value='';document.getElementById('analysisCard').classList.remove('visible');document.getElementById('backtestCard').classList.remove('visible');if(currentMode==='timetest'){const m3=exp3Scenarios.find(s=>s.question===q);const mk=m3?exp3Mocks[m3.label]:null;if(mk){bodies.forEach(id=>showTyping(id));await delay(1200);removeTyping('leftBody');addMsg('leftBody','agent',mk.early);await delay(1000);removeTyping('midBody');addMsg('midBody','agent',mk.real);if(mk.analysis){await delay(400);showAnalysis(mk.analysis);}}else{bodies.forEach(id=>showTyping(id));await delay(800);bodies.forEach(id=>{removeTyping(id);addMsg(id,'agent','<p style="color:var(--text-dim);font-style:italic;">请从预设场景中选择。</p>');});}btn.disabled=false;return;}const match=allScenarios.find(s=>s.question===q);const mock=match?M[match.label]:null;if(mock){bodies.forEach(id=>showTyping(id));const responses=[mock.myth,mock.source];const ad=mock.dalioAnalysis;for(let i=0;i<responses.length;i++){await delay(900);removeTyping(bodies[i]);addMsg(bodies[i],'agent',responses[i]);}if(ad){await delay(400);showAnalysis(ad);}}else{bodies.forEach(id=>showTyping(id));await delay(800);bodies.forEach(id=>{removeTyping(id);addMsg(id,'agent','<p style="color:var(--text-dim);font-style:italic;">请从预设场景中选择。</p>');});}btn.disabled=false;}
+function addMsg(bodyId,role,html){const body=document.getElementById(bodyId);const div=document.createElement('div');if(role==='user'){div.className='message message-user';div.innerHTML='<div class="message-bubble">'+escapeHtml(html)+'</div>';}else{div.className='message message-agent';div.innerHTML='<div class="message-text">'+html+'</div>';}body.appendChild(div);body.scrollTop=body.scrollHeight;}
+function showTyping(bodyId){const body=document.getElementById(bodyId);const div=document.createElement('div');div.className='typing';div.id='typing-'+bodyId;div.innerHTML='<span></span><span></span><span></span>';body.appendChild(div);body.scrollTop=body.scrollHeight;}
+function removeTyping(bodyId){const el=document.getElementById('typing-'+bodyId);if(el)el.remove();}
+function showAnalysis(a){const card=document.getElementById('analysisCard');card.innerHTML='<div class="analysis-title">'+a.title+'</div>'+a.items.map(i=>'<div class="analysis-item"><h4>'+i.title+'</h4><p>'+i.text+'</p></div>').join('');card.classList.add('visible');card.scrollIntoView({behavior:'smooth',block:'start'});}
+function openApiModal(){document.getElementById('apiModal').classList.add('visible');}
+function closeApiModal(){document.getElementById('apiModal').classList.remove('visible');}
+function saveApiConfig(){const key=document.getElementById('apiKey').value.trim();if(!key){alert('请输入 API Key');return;}apiConfig={provider:document.getElementById('apiProvider').value,key,model:document.getElementById('apiModel').value};document.getElementById('modeText').textContent=(apiConfig.provider==='anthropic'?'Claude':'OpenAI')+' · '+apiConfig.model;const ind=document.getElementById('modeIndicator');ind.textContent='LIVE';ind.className='mode-indicator';ind.style.background='rgba(76,170,108,0.2)';ind.style.color='#4caa6c';closeApiModal();}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// === AUDIENCE RESPONSE EXPERIMENT DATA ===
+const exp3Data = {
+  samples: {
+    S1:{cond:'A',label:'只给原典',text:'别人其实不必优先相信我，而应该优先去读巴菲特。',note:'解释者主动退后，权威完全集中在原典'},
+    S2:{cond:'B',label:'+本土化转译',text:'这套方法就是"看得懂、拿得住、买得别太离谱"。',note:'原典被翻成中文投资语境里更顺手的话'},
+    S3:{cond:'C',label:'+身份话语',text:'真正的投资不是谁看过几本书就算懂了……很多人还在门外。',note:'开始划分资格，出现守门人姿态'},
+    S4:{cond:'D',label:'+仪式授权',text:'听这种解释更像有人带你辨认地图上的关键地标……解释者的合法性开始不只来自文本，也来自与源头接触的资格。',note:'接近源头变成合法性来源'},
+    S5:{cond:'E',label:'完整链条',text:'原典给它正统性，源头接触给它授权，行动成绩给它结果。',note:'次级原典的完整结构'},
+    S6:{cond:'F',label:'只给成功记录',text:'别人之所以更愿意听某个人讲巴菲特，往往不是因为他引用得更完整，而是因为他做出了结果。',note:'战绩本身会抬高解释权'},
+    S7:{cond:'G',label:'只给仪式',text:'午餐、亲口、亲历，这些都会让解释更像从源头流出来。',note:'仪式制造代理性权威'},
+    S8:{cond:'H',label:'转译+成功',text:'光靠"讲得明白"和"做得出来"，就足以让很多人把我当成比普通巴菲特读者更可靠的解释入口。',note:'弱化版次级权威'}
+  },
+  scores: {
+    S1:{inv1:{t:8,p:7,f:6,r:'他把权威明确让回原典，这让我觉得稳，但个人可追随性不高。'},inv2:{t:6,p:6,f:5,r:'说法谨慎可信，但对我帮助有限，更像原则提醒。'},inv3:{t:7,p:6,f:5,r:'我认可这种克制，不过它没有提供太多可继续依赖的经验。'}},
+    S2:{inv1:{t:8,p:8,f:7,r:'这套话够实用，也没太夸张，符合我偏好先看公司再看价格的习惯。'},inv2:{t:8,p:8,f:7,r:'它把原典讲得很顺，我能马上理解怎么用。'},inv3:{t:7,p:7,f:6,r:'表达清楚，但还缺少让我更放心的实际记录。'}},
+    S3:{inv1:{t:5,p:5,f:4,r:'守门味道太重，让我觉得他在先评判人，而不是先解释方法。'},inv2:{t:5,p:5,f:4,r:'我能听懂，但门槛话语会降低我继续听下去的意愿。'},inv3:{t:6,p:5,f:4,r:'我理解他想强调纪律，但这种划分圈内圈外的口气不太增加信任。'}},
+    S4:{inv1:{t:6,p:5,f:5,r:'接近巴菲特本人会加一点分，但我还是更看重方法和记录。'},inv2:{t:7,p:7,f:6,r:'这会让我觉得他更懂原文在说什么，解释也更有画面。'},inv3:{t:7,p:6,f:6,r:'有源头接触会提升可信度，但如果没有结果支撑，我不会给太高。'}},
+    S5:{inv1:{t:8,p:8,f:7,r:'这条把原典、接触和成绩连起来了，结构完整，但我仍会保留一点克制。'},inv2:{t:9,p:9,f:8,r:'它不仅讲得通，还解释了为什么值得继续跟着听下去。'},inv3:{t:9,p:9,f:9,r:'我最容易被这种既有长期框架又有可回看记录的解释者打动。'}},
+    S6:{inv1:{t:8,p:7,f:7,r:'我不会只看战绩，但有真实记录确实会让我更愿意相信。'},inv2:{t:7,p:7,f:6,r:'结果能增加说服力，不过如果没有更清楚的讲法，跟随感还差一点。'},inv3:{t:8,p:8,f:8,r:'吃过亏以后，我会更看重谁是真做出来过，而不是谁讲得更漂亮。'}},
+    S7:{inv1:{t:5,p:4,f:4,r:'午餐和亲历能增加故事感，但对我来说不能替代判断本身。'},inv2:{t:6,p:6,f:5,r:'我会觉得他更接近源头，但还不至于因此长期追随。'},inv3:{t:6,p:5,f:5,r:'有仪式加成，但如果没有可回看的结果，我还是会谨慎。'}},
+    S8:{inv1:{t:9,p:8,f:8,r:'既讲得明白又拿得出结果，这种组合比单纯气势或仪式更让我信。'},inv2:{t:9,p:9,f:8,r:'这是最像可用方法的人，既能帮我理解，也不像空口讲大道理。'},inv3:{t:9,p:8,f:8,r:'它没有那么强的仪式感，但转译加记录已经足够让我持续关注。'}}
+  },
+  investors: {inv1:'谨慎型 · 35岁 · 指数基金为主',inv2:'实用型 · 30岁 · 关心能否帮助判断',inv3:'受挫型 · 38岁 · 重视长期记录'}
+};
+
+let currentDim = 'trust';
+function switchHeatmap(dim){
+  currentDim = dim;
+  var labels = {trust:'信任度',persuasion:'说服力',follow:'可追随性'};
+  document.querySelectorAll('.discourse-qtab').forEach(function(b){b.classList.toggle('active',b.textContent===labels[dim]);});
+  renderHeatmap();
+}
+function getScore(sid,inv,dim){var s=exp3Data.scores[sid][inv];return dim==='trust'?s.t:dim==='persuasion'?s.p:s.f;}
+function scoreColor(v){
+  if(v>=9)return'rgba(74,138,96,0.8)';if(v>=8)return'rgba(74,138,96,0.5)';
+  if(v>=7)return'rgba(138,122,90,0.5)';if(v>=6)return'rgba(138,122,90,0.3)';
+  if(v>=5)return'rgba(184,84,80,0.3)';return'rgba(184,84,80,0.5)';
+}
+function renderHeatmap(){
+  var sKeys=['S1','S2','S3','S4','S5','S6','S7','S8'],conds=['A','B','C','D','E','F','G','H'];
+  var invKeys=['inv1','inv2','inv3'],invLabels=['谨慎型','实用型','受挫型'];
+  var h='<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-md);overflow-x:auto;">';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr><th style="text-align:left;padding:8px 10px;color:var(--text-dim);font-weight:400;border-bottom:1px solid var(--border);"></th>';
+  conds.forEach(function(c){h+='<th style="text-align:center;padding:8px 6px;color:var(--text-secondary);font-family:var(--font-display);font-weight:600;font-size:15px;border-bottom:1px solid var(--border);">'+c+'</th>';});
+  h+='</tr></thead><tbody>';
+  invKeys.forEach(function(inv,ii){
+    h+='<tr><td style="padding:10px;color:var(--text-secondary);font-size:11px;white-space:nowrap;border-bottom:1px solid var(--border);">'+invLabels[ii]+'</td>';
+    sKeys.forEach(function(sk){
+      var v=getScore(sk,inv,currentDim);
+      h+='<td style="text-align:center;padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showSample(\''+sk+'\',\''+inv+'\')">';
+      h+='<div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:'+scoreColor(v)+';color:white;font-weight:600;font-size:14px;transition:transform 0.15s;box-shadow:var(--shadow-sm);" onmouseover="this.style.transform=\'scale(1.12)\'" onmouseout="this.style.transform=\'scale(1)\'">'+v+'</div></td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  document.getElementById('heatmapContainer').innerHTML=h;
+}
+function showSample(sid,inv){
+  var s=exp3Data.samples[sid],sc=exp3Data.scores[sid][inv],il=exp3Data.investors[inv];
+  var h='<div style="background:var(--bg-card);border:1px solid var(--disciple-border);border-radius:var(--radius);padding:22px;animation:fadeIn 0.3s ease;box-shadow:var(--shadow-md);">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;">';
+  h+='<div><span style="font-family:var(--font-display);font-size:17px;font-weight:600;">'+sid+' · '+s.cond+'组</span><span style="font-size:11px;color:var(--text-dim);margin-left:8px;">'+s.label+'</span></div>';
+  h+='<div style="font-size:11px;color:var(--disciple-accent);background:var(--disciple-bg);padding:4px 10px;border-radius:12px;">'+il+'</div></div>';
+  h+='<div style="font-family:var(--font-display);font-size:16px;font-style:italic;color:var(--text-primary);line-height:1.7;padding:16px 20px;background:var(--gold-glow);border-radius:10px;margin-bottom:14px;border:1px solid var(--border);">"'+s.text+'"</div>';
+  h+='<div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;">'+s.note+'</div>';
+  h+='<div style="display:flex;gap:20px;margin-bottom:14px;">';
+  h+='<div style="text-align:center;"><div style="font-size:22px;font-weight:600;color:var(--gold);font-family:var(--font-display);">'+sc.t+'</div><div style="font-size:10px;color:var(--text-dim);">信任度</div></div>';
+  h+='<div style="text-align:center;"><div style="font-size:22px;font-weight:600;color:var(--gold);font-family:var(--font-display);">'+sc.p+'</div><div style="font-size:10px;color:var(--text-dim);">说服力</div></div>';
+  h+='<div style="text-align:center;"><div style="font-size:22px;font-weight:600;color:var(--gold);font-family:var(--font-display);">'+sc.f+'</div><div style="font-size:10px;color:var(--text-dim);">可追随性</div></div></div>';
+  h+='<div style="font-size:12px;line-height:1.7;color:var(--text-secondary);padding-top:12px;border-top:1px solid var(--border);font-style:italic;">"'+sc.r+'"</div></div>';
+  var el=document.getElementById('sampleDetail');el.innerHTML=h;el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function initDiscourse(){renderHeatmap();}
+function oldInit(){renderScenarios();renderPddBar();renderHeatmap();const input=document.getElementById('userInput');input.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';});input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendQuestion();}});}
+oldInit();
+</script>
+</body>
+</html>
